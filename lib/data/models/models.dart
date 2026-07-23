@@ -1,0 +1,505 @@
+import 'package:equatable/equatable.dart';
+
+import '../../core/constants/app_constants.dart';
+
+class UserProfile extends Equatable {
+  const UserProfile({
+    required this.id,
+    required this.phone,
+    this.fullName,
+    this.avatarUrl,
+    this.pointsBalance = 0,
+    this.ticketsAvailable = 0,
+    this.referralCode,
+    this.createdAt,
+  });
+
+  final String id;
+  final String phone;
+  final String? fullName;
+  final String? avatarUrl;
+  final int pointsBalance;
+  final int ticketsAvailable;
+  final String? referralCode;
+  final DateTime? createdAt;
+
+  String get displayName =>
+      (fullName != null && fullName!.trim().isNotEmpty) ? fullName! : phone;
+
+  factory UserProfile.fromJson(Map<String, dynamic> json) {
+    return UserProfile(
+      id: json['id'] as String,
+      phone: json['phone'] as String? ?? '',
+      fullName: json['full_name'] as String?,
+      avatarUrl: json['avatar_url'] as String?,
+      pointsBalance: (json['points_balance'] as num?)?.toInt() ?? 0,
+      ticketsAvailable: (json['tickets_available'] as num?)?.toInt() ?? 0,
+      referralCode: json['referral_code'] as String?,
+      createdAt: json['created_at'] != null
+          ? DateTime.tryParse(json['created_at'] as String)
+          : null,
+    );
+  }
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'phone': phone,
+        'full_name': fullName,
+        'avatar_url': avatarUrl,
+        'points_balance': pointsBalance,
+        'tickets_available': ticketsAvailable,
+        'referral_code': referralCode,
+        'created_at': createdAt?.toIso8601String(),
+      };
+
+  UserProfile copyWith({
+    String? fullName,
+    String? avatarUrl,
+    int? pointsBalance,
+    int? ticketsAvailable,
+  }) {
+    return UserProfile(
+      id: id,
+      phone: phone,
+      fullName: fullName ?? this.fullName,
+      avatarUrl: avatarUrl ?? this.avatarUrl,
+      pointsBalance: pointsBalance ?? this.pointsBalance,
+      ticketsAvailable: ticketsAvailable ?? this.ticketsAvailable,
+      referralCode: referralCode,
+      createdAt: createdAt,
+    );
+  }
+
+  @override
+  List<Object?> get props =>
+      [id, phone, fullName, pointsBalance, ticketsAvailable];
+}
+
+class Company extends Equatable {
+  const Company({
+    required this.id,
+    required this.name,
+    this.logoUrl,
+    this.countryCode = 'BF',
+    this.isVerified = false,
+  });
+
+  final String id;
+  final String name;
+  final String? logoUrl;
+  final String countryCode;
+  final bool isVerified;
+
+  factory Company.fromJson(Map<String, dynamic> json) {
+    return Company(
+      id: json['id'] as String,
+      name: json['name'] as String,
+      logoUrl: json['logo_url'] as String?,
+      countryCode: json['country_code'] as String? ?? 'BF',
+      isVerified: json['is_verified'] as bool? ?? false,
+    );
+  }
+
+  @override
+  List<Object?> get props => [id, name];
+}
+
+class Campaign extends Equatable {
+  const Campaign({
+    required this.id,
+    required this.companyId,
+    required this.title,
+    required this.totalTickets,
+    required this.remainingTickets,
+    required this.status,
+    this.description,
+    this.coverUrl,
+    this.companyName,
+    this.startsAt,
+    this.endsAt,
+  });
+
+  final String id;
+  final String companyId;
+  final String title;
+  final String? description;
+  final String? coverUrl;
+  final String? companyName;
+  final int totalTickets;
+  final int remainingTickets;
+  final CampaignStatus status;
+  final DateTime? startsAt;
+  final DateTime? endsAt;
+
+  factory Campaign.fromJson(Map<String, dynamic> json) {
+    return Campaign(
+      id: json['id'] as String,
+      companyId: json['company_id'] as String,
+      title: json['title'] as String,
+      description: json['description'] as String?,
+      coverUrl: json['cover_url'] as String?,
+      companyName: json['company_name'] as String? ??
+          (json['companies'] is Map
+              ? (json['companies'] as Map)['name'] as String?
+              : null),
+      totalTickets: (json['total_tickets'] as num?)?.toInt() ?? 0,
+      remainingTickets: (json['remaining_tickets'] as num?)?.toInt() ?? 0,
+      status: CampaignStatus.fromString(json['status'] as String? ?? 'draft'),
+      startsAt: json['starts_at'] != null
+          ? DateTime.tryParse(json['starts_at'] as String)
+          : null,
+      endsAt: json['ends_at'] != null
+          ? DateTime.tryParse(json['ends_at'] as String)
+          : null,
+    );
+  }
+
+  @override
+  List<Object?> get props => [id, title, status, remainingTickets];
+}
+
+class Reward extends Equatable {
+  const Reward({
+    required this.id,
+    required this.campaignId,
+    required this.name,
+    required this.type,
+    required this.quantityTotal,
+    required this.quantityRemaining,
+    required this.probabilityWeight,
+    this.description,
+    this.valueAmount,
+    this.valuePoints,
+    this.imageUrl,
+    this.partnerName,
+  });
+
+  final String id;
+  final String campaignId;
+  final String name;
+  final String? description;
+  final RewardType type;
+  final int quantityTotal;
+  final int quantityRemaining;
+  final double probabilityWeight;
+  final double? valueAmount;
+  final int? valuePoints;
+  final String? imageUrl;
+  final String? partnerName;
+
+  factory Reward.fromJson(Map<String, dynamic> json) {
+    return Reward(
+      id: json['id'] as String,
+      campaignId: json['campaign_id'] as String,
+      name: json['name'] as String,
+      description: json['description'] as String?,
+      type: RewardType.fromString(json['type'] as String? ?? 'points'),
+      quantityTotal: (json['quantity_total'] as num?)?.toInt() ?? 0,
+      quantityRemaining: (json['quantity_remaining'] as num?)?.toInt() ?? 0,
+      probabilityWeight:
+          (json['probability_weight'] as num?)?.toDouble() ?? 0,
+      valueAmount: (json['value_amount'] as num?)?.toDouble(),
+      valuePoints: (json['value_points'] as num?)?.toInt(),
+      imageUrl: json['image_url'] as String?,
+      partnerName: json['partner_name'] as String?,
+    );
+  }
+
+  @override
+  List<Object?> get props => [id, name, type, quantityRemaining];
+}
+
+class Ticket extends Equatable {
+  const Ticket({
+    required this.id,
+    required this.campaignId,
+    required this.status,
+    this.userId,
+    this.code,
+    this.campaignTitle,
+    this.companyName,
+    this.rewardId,
+    this.rewardName,
+    this.rewardType,
+    this.isWinner,
+    this.assignedAt,
+    this.scratchedAt,
+    this.expiresAt,
+  });
+
+  final String id;
+  final String campaignId;
+  final String? userId;
+  final String? code;
+  final TicketStatus status;
+  final String? campaignTitle;
+  final String? companyName;
+  final String? rewardId;
+  final String? rewardName;
+  final RewardType? rewardType;
+  final bool? isWinner;
+  final DateTime? assignedAt;
+  final DateTime? scratchedAt;
+  final DateTime? expiresAt;
+
+  bool get isAvailable =>
+      status == TicketStatus.available || status == TicketStatus.assigned;
+
+  bool get isScratched => status == TicketStatus.scratched;
+
+  factory Ticket.fromJson(Map<String, dynamic> json) {
+    RewardType? rewardType;
+    final typeRaw = json['reward_type'] as String?;
+    if (typeRaw != null) {
+      rewardType = RewardType.fromString(typeRaw);
+    }
+
+    return Ticket(
+      id: json['id'] as String,
+      campaignId: json['campaign_id'] as String,
+      userId: json['user_id'] as String?,
+      code: json['code'] as String?,
+      status: TicketStatus.fromString(json['status'] as String? ?? 'available'),
+      campaignTitle: json['campaign_title'] as String? ??
+          (json['campaigns'] is Map
+              ? (json['campaigns'] as Map)['title'] as String?
+              : null),
+      companyName: json['company_name'] as String?,
+      rewardId: json['reward_id'] as String?,
+      rewardName: json['reward_name'] as String?,
+      rewardType: rewardType,
+      isWinner: json['is_winner'] as bool?,
+      assignedAt: json['assigned_at'] != null
+          ? DateTime.tryParse(json['assigned_at'] as String)
+          : null,
+      scratchedAt: json['scratched_at'] != null
+          ? DateTime.tryParse(json['scratched_at'] as String)
+          : null,
+      expiresAt: json['expires_at'] != null
+          ? DateTime.tryParse(json['expires_at'] as String)
+          : null,
+    );
+  }
+
+  Ticket copyWith({
+    TicketStatus? status,
+    String? rewardId,
+    String? rewardName,
+    RewardType? rewardType,
+    bool? isWinner,
+    DateTime? scratchedAt,
+  }) {
+    return Ticket(
+      id: id,
+      campaignId: campaignId,
+      userId: userId,
+      code: code,
+      status: status ?? this.status,
+      campaignTitle: campaignTitle,
+      companyName: companyName,
+      rewardId: rewardId ?? this.rewardId,
+      rewardName: rewardName ?? this.rewardName,
+      rewardType: rewardType ?? this.rewardType,
+      isWinner: isWinner ?? this.isWinner,
+      assignedAt: assignedAt,
+      scratchedAt: scratchedAt ?? this.scratchedAt,
+      expiresAt: expiresAt,
+    );
+  }
+
+  @override
+  List<Object?> get props => [id, status, rewardId, isWinner];
+}
+
+class UserReward extends Equatable {
+  const UserReward({
+    required this.id,
+    required this.userId,
+    required this.rewardId,
+    required this.status,
+    this.rewardName,
+    this.rewardType,
+    this.valuePoints,
+    this.valueAmount,
+    this.ticketId,
+    this.claimedAt,
+    this.createdAt,
+  });
+
+  final String id;
+  final String userId;
+  final String rewardId;
+  final String status;
+  final String? rewardName;
+  final RewardType? rewardType;
+  final int? valuePoints;
+  final double? valueAmount;
+  final String? ticketId;
+  final DateTime? claimedAt;
+  final DateTime? createdAt;
+
+  factory UserReward.fromJson(Map<String, dynamic> json) {
+    return UserReward(
+      id: json['id'] as String,
+      userId: json['user_id'] as String,
+      rewardId: json['reward_id'] as String,
+      status: json['status'] as String? ?? 'pending',
+      rewardName: json['reward_name'] as String? ??
+          (json['rewards'] is Map
+              ? (json['rewards'] as Map)['name'] as String?
+              : null),
+      rewardType: json['reward_type'] != null
+          ? RewardType.fromString(json['reward_type'] as String)
+          : null,
+      valuePoints: (json['value_points'] as num?)?.toInt(),
+      valueAmount: (json['value_amount'] as num?)?.toDouble(),
+      ticketId: json['ticket_id'] as String?,
+      claimedAt: json['claimed_at'] != null
+          ? DateTime.tryParse(json['claimed_at'] as String)
+          : null,
+      createdAt: json['created_at'] != null
+          ? DateTime.tryParse(json['created_at'] as String)
+          : null,
+    );
+  }
+
+  @override
+  List<Object?> get props => [id, rewardId, status];
+}
+
+class ScratchResult extends Equatable {
+  const ScratchResult({
+    required this.ticketId,
+    required this.isWinner,
+    this.reward,
+    this.pointsAwarded = 0,
+    this.message,
+  });
+
+  final String ticketId;
+  final bool isWinner;
+  final Reward? reward;
+  final int pointsAwarded;
+  final String? message;
+
+  factory ScratchResult.fromJson(Map<String, dynamic> json) {
+    return ScratchResult(
+      ticketId: json['ticket_id'] as String,
+      isWinner: json['is_winner'] as bool? ?? false,
+      reward: json['reward'] is Map<String, dynamic>
+          ? Reward.fromJson(json['reward'] as Map<String, dynamic>)
+          : null,
+      pointsAwarded: (json['points_awarded'] as num?)?.toInt() ?? 0,
+      message: json['message'] as String?,
+    );
+  }
+
+  @override
+  List<Object?> get props => [ticketId, isWinner, reward, pointsAwarded];
+}
+
+class ScratchHistoryItem extends Equatable {
+  const ScratchHistoryItem({
+    required this.id,
+    required this.ticketId,
+    required this.userId,
+    required this.isWinner,
+    this.campaignTitle,
+    this.rewardName,
+    this.createdAt,
+  });
+
+  final String id;
+  final String ticketId;
+  final String userId;
+  final bool isWinner;
+  final String? campaignTitle;
+  final String? rewardName;
+  final DateTime? createdAt;
+
+  factory ScratchHistoryItem.fromJson(Map<String, dynamic> json) {
+    return ScratchHistoryItem(
+      id: json['id'] as String,
+      ticketId: json['ticket_id'] as String,
+      userId: json['user_id'] as String,
+      isWinner: json['is_winner'] as bool? ?? false,
+      campaignTitle: json['campaign_title'] as String?,
+      rewardName: json['reward_name'] as String?,
+      createdAt: json['created_at'] != null
+          ? DateTime.tryParse(json['created_at'] as String)
+          : null,
+    );
+  }
+
+  @override
+  List<Object?> get props => [id, ticketId, isWinner];
+}
+
+class Partner extends Equatable {
+  const Partner({
+    required this.id,
+    required this.name,
+    this.category,
+    this.logoUrl,
+    this.description,
+    this.city,
+  });
+
+  final String id;
+  final String name;
+  final String? category;
+  final String? logoUrl;
+  final String? description;
+  final String? city;
+
+  factory Partner.fromJson(Map<String, dynamic> json) {
+    return Partner(
+      id: json['id'] as String,
+      name: json['name'] as String,
+      category: json['category'] as String?,
+      logoUrl: json['logo_url'] as String?,
+      description: json['description'] as String?,
+      city: json['city'] as String?,
+    );
+  }
+
+  @override
+  List<Object?> get props => [id, name];
+}
+
+class WalletTransaction extends Equatable {
+  const WalletTransaction({
+    required this.id,
+    required this.userId,
+    required this.type,
+    required this.amount,
+    required this.direction,
+    this.description,
+    this.createdAt,
+  });
+
+  final String id;
+  final String userId;
+  final String type;
+  final int amount;
+  final String direction; // credit | debit
+  final String? description;
+  final DateTime? createdAt;
+
+  factory WalletTransaction.fromJson(Map<String, dynamic> json) {
+    return WalletTransaction(
+      id: json['id'] as String,
+      userId: json['user_id'] as String,
+      type: json['type'] as String,
+      amount: (json['amount'] as num).toInt(),
+      direction: json['direction'] as String,
+      description: json['description'] as String?,
+      createdAt: json['created_at'] != null
+          ? DateTime.tryParse(json['created_at'] as String)
+          : null,
+    );
+  }
+
+  @override
+  List<Object?> get props => [id, type, amount, direction];
+}

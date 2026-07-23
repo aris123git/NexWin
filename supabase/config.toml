@@ -1,0 +1,10 @@
+project_id = "scratchwin"
+
+[api]
+enabled = true
+
+[db]
+major_version = 15
+
+[functions.scratch-ticket]
+verify_jwt = true

@@ -1,0 +1,35 @@
+name: scratchwin
+description: ScratchWin — tickets à gratter digitaux pour l'Afrique de l'Ouest.
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.8.1
+
+dependencies:
+  flutter:
+    sdk: flutter
+  cupertino_icons: ^1.0.8
+  supabase_flutter: ^2.9.0
+  flutter_riverpod: ^2.6.1
+  go_router: ^15.1.2
+  google_fonts: ^6.2.1
+  flutter_animate: ^4.5.2
+  confetti: ^0.8.0
+  intl: ^0.20.2
+  uuid: ^4.5.1
+  cached_network_image: ^3.4.1
+  shimmer: ^3.0.0
+  equatable: ^2.0.7
+  collection: ^1.19.1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/images/
+    - assets/sounds/
