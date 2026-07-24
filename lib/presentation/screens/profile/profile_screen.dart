@@ -91,6 +91,24 @@ class ProfileScreen extends ConsumerWidget {
                 const SectionHeader(title: 'Compte & lancement'),
                 const SizedBox(height: 10),
                 _ProfileTile(
+                  icon: Icons.account_balance_wallet_rounded,
+                  title: 'Portefeuille loterie',
+                  subtitle: Formatters.currency(user.walletBalanceXof),
+                  onTap: () => context.push('/wallet'),
+                ),
+                _ProfileTile(
+                  icon: Icons.confirmation_number_outlined,
+                  title: 'Acheter des tickets',
+                  subtitle: 'Orange Money · Moov · Wave · Carte',
+                  onTap: () => context.push('/buy-tickets'),
+                ),
+                _ProfileTile(
+                  icon: Icons.badge_outlined,
+                  title: 'Vérification KYC',
+                  subtitle: 'Statut · ${user.kycStatus}',
+                  onTap: () => context.push('/kyc'),
+                ),
+                _ProfileTile(
                   icon: Icons.card_giftcard_outlined,
                   title: 'Parrainage',
                   subtitle: user.referralCode ?? '—',

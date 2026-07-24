@@ -1,0 +1,4 @@
+{
+  "name": "purchase-tickets",
+  "verify_jwt": true
+}

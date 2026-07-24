@@ -291,24 +291,32 @@ class _HeroTicketBanner extends StatelessWidget {
           Text(
             ticketCount > 0
                 ? '$ticketCount ticket${ticketCount > 1 ? 's' : ''} à gratter'
-                : 'Aucun ticket pour le moment',
+                : 'Achetez un ticket et tentez votre chance',
             style: Theme.of(context).textTheme.titleMedium?.copyWith(
                   color: AppColors.textPrimary,
                 ),
           ),
           const SizedBox(height: 6),
           Text(
-            'Récompenses réelles · tirage 100 % serveur',
+            'Loterie numérique · paiement Mobile Money · gains portefeuille',
             style: Theme.of(context).textTheme.bodySmall,
           ),
           const SizedBox(height: 18),
           SizedBox(
             width: double.infinity,
             child: ElevatedButton(
-              onPressed: ticketCount > 0 ? onScratch : null,
+              onPressed: ticketCount > 0 ? onScratch : () => context.push('/buy-tickets'),
               child: Text(
-                ticketCount > 0 ? 'Gratter maintenant' : 'Revenir plus tard',
+                ticketCount > 0 ? 'Gratter maintenant' : 'Acheter des tickets',
               ),
+            ),
+          ),
+          const SizedBox(height: 8),
+          SizedBox(
+            width: double.infinity,
+            child: OutlinedButton(
+              onPressed: () => context.push('/wallet'),
+              child: const Text('Mon portefeuille'),
             ),
           ),
         ],

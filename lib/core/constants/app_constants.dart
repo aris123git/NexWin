@@ -12,10 +12,20 @@ class AppConstants {
   static const pushEnabled = true;
   static const pointsToXofRate = 1; // 1 point = 1 XOF
   static const minWithdrawalPoints = 100;
+  static const minCashWithdrawalXof = 500;
+  static const dailySpendLimitXof = 50000;
+  static const maxTicketsPerPurchase = 20;
+  static const kycRequiredAboveXof = 100000;
   static const mobileMoneyProviders = [
     'orange_money',
     'moov_money',
     'wave',
+  ];
+  static const paymentProviders = [
+    'orange_money',
+    'moov_money',
+    'wave',
+    'card',
   ];
 
   static String providerLabel(String provider) {
@@ -26,6 +36,8 @@ class AppConstants {
         return 'Moov Money';
       case 'wave':
         return 'Wave';
+      case 'card':
+        return 'Carte bancaire';
       default:
         return provider;
     }

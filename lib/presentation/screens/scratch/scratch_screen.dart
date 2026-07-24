@@ -58,6 +58,7 @@ class _ScratchScreenState extends ConsumerState<ScratchScreen> {
     ref.invalidate(userProfileProvider);
     ref.invalidate(userRewardsProvider);
     ref.invalidate(scratchHistoryProvider);
+    ref.invalidate(ledgerProvider);
   }
 
   @override

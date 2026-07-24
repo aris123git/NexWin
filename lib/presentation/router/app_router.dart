@@ -7,7 +7,9 @@ import '../screens/admin/admin_dashboard_screen.dart';
 import '../screens/auth/auth_screen.dart';
 import '../screens/company/company_dashboard_screen.dart';
 import '../screens/home/home_screen.dart';
+import '../screens/kyc/kyc_screen.dart';
 import '../screens/leaderboard/leaderboard_screen.dart';
+import '../screens/lottery/buy_tickets_screen.dart';
 import '../screens/partners/partners_screen.dart';
 import '../screens/payments/payments_screen.dart';
 import '../screens/profile/profile_screen.dart';
@@ -17,6 +19,7 @@ import '../screens/rewards/rewards_screen.dart';
 import '../screens/rewards/withdrawal_screen.dart';
 import '../screens/scratch/scratch_screen.dart';
 import '../screens/shell/shell_screen.dart';
+import '../screens/wallet/wallet_screen.dart';
 
 final _rootKey = GlobalKey<NavigatorState>();
 
@@ -80,6 +83,21 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: '/admin',
         parentNavigatorKey: _rootKey,
         builder: (context, state) => const AdminDashboardScreen(),
+      ),
+      GoRoute(
+        path: '/buy-tickets',
+        parentNavigatorKey: _rootKey,
+        builder: (context, state) => const BuyTicketsScreen(),
+      ),
+      GoRoute(
+        path: '/wallet',
+        parentNavigatorKey: _rootKey,
+        builder: (context, state) => const WalletScreen(),
+      ),
+      GoRoute(
+        path: '/kyc',
+        parentNavigatorKey: _rootKey,
+        builder: (context, state) => const KycScreen(),
       ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) {

@@ -13,9 +13,15 @@ class DemoData {
     phone: '+22670123456',
     fullName: 'Aïcha Ouédraogo',
     pointsBalance: 2450,
+    walletBalanceXof: 12500,
     ticketsAvailable: 3,
     referralCode: 'AICH226',
     role: 'admin', // démo : accès admin + entreprise
+    kycStatus: 'verified',
+    accountStatus: 'active',
+    phoneVerified: true,
+    totalSpentXof: 8400,
+    totalWonXof: 15500,
     createdAt: now.subtract(const Duration(days: 42)),
   );
 
@@ -382,6 +388,89 @@ class DemoData {
     ),
   ];
 
+  static List<LotteryGame> lotteryGames = const [
+    LotteryGame(
+      id: 'game-sahel',
+      slug: 'sahel-gold',
+      title: 'Sahel Gold',
+      description:
+          'Loterie ScratchWin · ticket 200 F CFA · gains jusqu\'à 50 000 F',
+      ticketPriceXof: 200,
+      campaignId: 'camp-orange',
+      maxTicketsPerUserDay: 50,
+    ),
+    LotteryGame(
+      id: 'game-jackpot',
+      slug: 'jackpot-ouaga',
+      title: 'Jackpot Ouaga',
+      description:
+          'Ticket premium 500 F CFA · plus de chances sur les gros lots',
+      ticketPriceXof: 500,
+      campaignId: 'camp-orange',
+      maxTicketsPerUserDay: 20,
+    ),
+  ];
+
+  static List<TicketPurchase> purchases = [
+    TicketPurchase(
+      id: 'pur-1',
+      userId: user.id,
+      gameId: 'game-sahel',
+      quantity: 5,
+      unitPriceXof: 200,
+      totalXof: 1000,
+      provider: 'orange_money',
+      status: 'completed',
+      ticketIds: const ['tkt-001', 'tkt-002'],
+      gameTitle: 'Sahel Gold',
+      createdAt: now.subtract(const Duration(days: 1)),
+    ),
+  ];
+
+  static List<WalletLedgerEntry> ledger = [
+    WalletLedgerEntry(
+      id: 'led-1',
+      entryType: 'scratch_win',
+      direction: 'credit',
+      amountXof: 500,
+      balanceAfter: 12500,
+      description: 'Gain loterie · Crédit 500 F CFA',
+      createdAt: now.subtract(const Duration(days: 2)),
+    ),
+    WalletLedgerEntry(
+      id: 'led-2',
+      entryType: 'ticket_purchase',
+      direction: 'debit',
+      amountXof: 1000,
+      balanceAfter: 12000,
+      description: 'Achat 5 ticket(s) · Sahel Gold',
+      createdAt: now.subtract(const Duration(days: 1)),
+    ),
+  ];
+
+  static List<KycSubmission> kycSubmissions = [
+    KycSubmission(
+      id: 'kyc-1',
+      userId: user.id,
+      fullLegalName: 'Aïcha Ouédraogo',
+      nationalIdNumber: 'B123456789',
+      status: 'verified',
+      city: 'Ouagadougou',
+      createdAt: now.subtract(const Duration(days: 30)),
+    ),
+  ];
+
+  static List<FraudEvent> fraudEvents = [
+    FraudEvent(
+      id: 'fr-1',
+      userId: 'u-suspect',
+      eventType: 'rapid_purchases',
+      severity: 'high',
+      resolved: false,
+      createdAt: now.subtract(const Duration(hours: 2)),
+    ),
+  ];
+
   static ScratchResult demoScratch(String ticketId) {
     final rewards = campaignRewards
         .where((r) => r.quantityRemaining > 0)
@@ -396,12 +485,23 @@ class DemoData {
     for (final reward in rewards) {
       cumulative += reward.probabilityWeight / totalWeight;
       if (roll <= cumulative) {
+        final cash = reward.valueAmount?.toInt() ?? 0;
+        if (cash > 0) {
+          user = user.copyWith(
+            walletBalanceXof: user.walletBalanceXof + cash,
+            totalWonXof: user.totalWonXof + cash,
+          );
+        }
         return ScratchResult(
           ticketId: ticketId,
           isWinner: true,
           reward: reward,
           pointsAwarded: reward.valuePoints ?? 0,
-          message: 'Félicitations ! Vous avez gagné ${reward.name}',
+          cashAwarded: cash,
+          walletBalanceXof: user.walletBalanceXof,
+          message: cash > 0
+              ? 'Félicitations ! $cash F CFA crédités sur votre portefeuille'
+              : 'Félicitations ! Vous avez gagné ${reward.name}',
         );
       }
     }

@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/models/models.dart';
+import '../../data/repositories/lottery_repository.dart';
 import '../../data/repositories/repositories.dart';
 import 'auth_provider.dart';
 
@@ -68,6 +69,36 @@ final leaderboardProvider =
 final myCompaniesProvider = FutureProvider<List<Company>>((ref) async {
   ref.watch(authControllerProvider);
   return ref.watch(companyRepositoryProvider).fetchMyCompanies();
+});
+
+final lotteryGamesProvider = FutureProvider<List<LotteryGame>>((ref) async {
+  return ref.watch(lotteryRepositoryProvider).fetchGames();
+});
+
+final purchasesProvider = FutureProvider<List<TicketPurchase>>((ref) async {
+  ref.watch(authControllerProvider);
+  return ref.watch(lotteryRepositoryProvider).fetchPurchases();
+});
+
+final ledgerProvider = FutureProvider<List<WalletLedgerEntry>>((ref) async {
+  ref.watch(authControllerProvider);
+  return ref.watch(lotteryRepositoryProvider).fetchLedger();
+});
+
+final pendingKycAdminProvider =
+    FutureProvider<List<KycSubmission>>((ref) async {
+  ref.watch(authControllerProvider);
+  return ref.watch(lotteryRepositoryProvider).fetchPendingKycAdmin();
+});
+
+final fraudEventsProvider = FutureProvider<List<FraudEvent>>((ref) async {
+  ref.watch(authControllerProvider);
+  return ref.watch(lotteryRepositoryProvider).fetchFraudEvents();
+});
+
+final financialReportProvider = FutureProvider<FinancialReport>((ref) async {
+  ref.watch(authControllerProvider);
+  return ref.watch(lotteryRepositoryProvider).financialReport();
 });
 
 class ScratchSession {
