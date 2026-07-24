@@ -5,9 +5,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-import '../../../core/constants/app_constants.dart';
 import '../../../core/theme/app_colors.dart';
-import '../../../data/models/models.dart';
+import '../../../data/repositories/repositories.dart';
 import '../../providers/app_providers.dart';
 import '../../widgets/common/ui_kit.dart';
 import '../../widgets/scratch_card/scratch_card.dart';
@@ -34,21 +33,10 @@ class _ScratchScreenState extends ConsumerState<ScratchScreen> {
   }
 
   Future<void> _bootstrap() async {
-    final tickets = await ref.read(availableTicketsProvider.future);
-    final ticket = tickets.cast<Ticket?>().firstWhere(
-          (t) => t?.id == widget.ticketId,
-          orElse: () => tickets.isNotEmpty
-              ? tickets.first
-              : Ticket(
-                  id: widget.ticketId,
-                  campaignId: 'demo',
-                  status: TicketStatus.assigned,
-                  campaignTitle: 'Ticket ScratchWin',
-                  companyName: 'ScratchWin',
-                  code: 'SW-DEMO',
-                ),
-        );
-    if (ticket == null) return;
+    final ticket = await ref
+        .read(ticketRepositoryProvider)
+        .fetchTicketById(widget.ticketId);
+    if (ticket == null || !mounted) return;
     ref.read(scratchControllerProvider.notifier).start(ticket);
   }
 

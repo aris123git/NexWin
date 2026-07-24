@@ -62,19 +62,25 @@ supabase/
 
 | Écran | Route | Rôle |
 |-------|-------|------|
-| Auth OTP | `/auth` | Inscription / connexion téléphone |
-| Accueil | `/` | Tickets + campagnes |
-| Grattage | `/scratch/:id` | Animation + révélation |
+| Auth OTP | `/auth` | Inscription / connexion + session |
+| Accueil | `/` | Tickets + claim campagnes |
+| Grattage | `/scratch/:id` | Animation + tirage serveur |
 | Récompenses | `/rewards` | Gains + historique |
+| Marketplace | `/marketplace` | Conversion points |
+| Retrait | `/withdraw` | Demande Mobile Money |
+| Paiements | `/payments` | Intents OM / Moov / Wave |
+| QR magasin | `/qr-claim` | Tickets en caisse |
+| Classement | `/leaderboard` | Top points |
+| Entreprise | `/company` | Campagnes / lots / stats |
+| Admin | `/admin` | Validation retraits |
 | Partenaires | `/partners` | Réseau marchands |
-| Profil | `/profile` | Solde, parrainage, Mobile Money |
+| Profil | `/profile` | Solde, parrainage, push, logout |
 
-## Préparé pour (non branché)
+## Préparé / à brancher en prod
 
-- Orange Money / Wave / Moov Money
-- Notifications push (FCM)
-- Système de parrainage
-- Marketplace de récompenses
-- Espace admin entreprises (campagnes, lots, probabilités, stats)
+- SDK Orange Money, Wave, Moov Money (intents déjà créés serveur)
+- FCM (table `push_tokens` + enregistrement stub)
+- Scanner caméra QR (`mobile_scanner`)
+- Provider SMS OTP Supabase
 
 Voir [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) et [docs/ROADMAP.md](docs/ROADMAP.md).

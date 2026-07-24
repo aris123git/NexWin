@@ -7,7 +7,9 @@ import 'package:google_fonts/google_fonts.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../data/models/models.dart';
+import '../../../data/repositories/repositories.dart';
 import '../../providers/app_providers.dart';
+import '../../providers/auth_provider.dart';
 import '../../widgets/common/ui_kit.dart';
 
 class HomeScreen extends ConsumerWidget {
@@ -125,19 +127,73 @@ class HomeScreen extends ConsumerWidget {
               campaigns.when(
                 data: (list) => SliverToBoxAdapter(
                   child: SizedBox(
-                    height: 168,
+                    height: 188,
                     child: ListView.separated(
                       padding: const EdgeInsets.symmetric(horizontal: 20),
                       scrollDirection: Axis.horizontal,
                       itemCount: list.length,
                       separatorBuilder: (_, __) => const SizedBox(width: 12),
-                      itemBuilder: (context, i) =>
-                          _CampaignCard(campaign: list[i], index: i),
+                      itemBuilder: (context, i) => _CampaignCard(
+                        campaign: list[i],
+                        index: i,
+                        onClaim: () async {
+                          try {
+                            final ticket = await ref
+                                .read(ticketRepositoryProvider)
+                                .claimCampaignTicket(list[i].id);
+                            ref.invalidate(availableTicketsProvider);
+                            ref.invalidate(userProfileProvider);
+                            await ref
+                                .read(authControllerProvider.notifier)
+                                .refreshProfile();
+                            if (context.mounted) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  content: Text(
+                                    'Ticket ${ticket.code ?? ''} attribué',
+                                  ),
+                                ),
+                              );
+                              context.push('/scratch/${ticket.id}');
+                            }
+                          } catch (e) {
+                            if (context.mounted) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(content: Text('$e')),
+                              );
+                            }
+                          }
+                        },
+                      ),
                     ),
                   ),
                 ),
                 loading: () => const SliverToBoxAdapter(child: SizedBox()),
                 error: (_, __) => const SliverToBoxAdapter(child: SizedBox()),
+              ),
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 24, 20, 0),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: OutlinedButton.icon(
+                          onPressed: () => context.push('/qr-claim'),
+                          icon: const Icon(Icons.qr_code_2_rounded),
+                          label: const Text('QR magasin'),
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: OutlinedButton.icon(
+                          onPressed: () => context.push('/leaderboard'),
+                          icon: const Icon(Icons.leaderboard_outlined),
+                          label: const Text('Classement'),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
               ),
               const SpacedSliver(height: 120),
             ],
@@ -347,10 +403,15 @@ class _TicketTile extends StatelessWidget {
 }
 
 class _CampaignCard extends StatelessWidget {
-  const _CampaignCard({required this.campaign, required this.index});
+  const _CampaignCard({
+    required this.campaign,
+    required this.index,
+    required this.onClaim,
+  });
 
   final Campaign campaign;
   final int index;
+  final VoidCallback onClaim;
 
   @override
   Widget build(BuildContext context) {
@@ -383,6 +444,17 @@ class _CampaignCard extends StatelessWidget {
           Text(
             '${campaign.remainingTickets} tickets restants',
             style: Theme.of(context).textTheme.bodySmall,
+          ),
+          const SizedBox(height: 8),
+          SizedBox(
+            width: double.infinity,
+            child: ElevatedButton(
+              onPressed: onClaim,
+              style: ElevatedButton.styleFrom(
+                padding: const EdgeInsets.symmetric(vertical: 10),
+              ),
+              child: const Text('Obtenir'),
+            ),
           ),
         ],
       ),

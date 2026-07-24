@@ -1,46 +1,44 @@
-# Roadmap ScratchWin
+# Roadmap ScratchWin — produit prêt au lancement
 
-## Livré (cette itération)
+## Priorité 1 — Authentification ✅
+- [x] OTP Supabase (`signInWithOtp` / `verifyOTP`)
+- [x] `ensure_user_profile` (création auto + parrainage)
+- [x] Gestion de session (`AuthController` + redirect go_router)
+- [x] Déconnexion
 
-- [x] Architecture Flutter clean + Riverpod
-- [x] Schéma Supabase complet + RLS
-- [x] RPC `scratch_ticket_secure` (tirage serveur)
-- [x] Edge Function `scratch-ticket`
-- [x] Écran d'accueil premium
-- [x] Composant ScratchCard (grattage au doigt)
-- [x] Écrans récompenses / partenaires / profil / auth
-- [x] Mode démo offline
+## Priorité 2 — Tickets réels ✅
+- [x] Attribution `claim_campaign_ticket`
+- [x] Appel Edge Function / RPC `scratch_ticket_secure`
+- [x] Affichage du gain réel + confetti
+- [x] Historique `scratch_history`
 
-## Prochaine itération
+## Priorité 3 — Récompenses ✅
+- [x] Catalogue `reward_catalog` + écran Marketplace
+- [x] Conversion points (`convert_catalog_item`)
+- [x] Demande de retrait Mobile Money
+- [x] Validation admin (`admin_review_withdrawal`)
 
-- [ ] Auth OTP téléphone réelle (Twilio / message Africa / Orange SMS)
-- [ ] Espace admin entreprises (Flutter Web ou dashboard)
-  - création campagne
-  - lots + probabilités
-  - stats temps réel (Supabase Realtime)
-- [ ] Génération batch de tickets (`code` unique)
-- [ ] Sons de grattage / gain (`assets/sounds`)
-- [ ] Attribution tickets (QR, achat, parrainage, campagne)
+## Priorité 4 — Espace entreprise ✅
+- [x] Création de campagnes
+- [x] Définition des lots + poids
+- [x] Stats campagne (`company_campaign_stats`)
 
-## Intégrations prévues
+## Priorité 5 — Paiements ✅ (intents prêts)
+- [x] Intents Orange Money / Moov Money / Wave
+- [x] Historique `payment_intents` + `transactions`
+- [ ] SDK opérateurs (checkout réel) — à brancher
 
-| Sujet | Statut |
-|-------|--------|
-| Orange Money | Stub profil + constante providers |
-| Wave | Stub |
-| Moov Money | Stub |
-| Push FCM | Stub écran profil |
-| Parrainage | Colonne `referral_code` + UI |
-| Marketplace récompenses | Bouton « Convertir » stub |
+## Priorité 6 — Lancement ✅ (socle)
+- [x] Push tokens (table + enregistrement stub FCM)
+- [x] Parrainage (code + RPC)
+- [x] Classement (`leaderboard`)
+- [x] QR magasin (`redeem_store_qr`)
+- [x] Dashboard admin retraits
 
-## Admin entreprises (contrat API prévu)
-
-```
-POST   /campaigns
-PATCH  /campaigns/:id
-POST   /campaigns/:id/rewards
-GET    /campaigns/:id/stats   → tickets scratched, win rate, stock
-POST   /campaigns/:id/tickets/generate
-```
-
-Les écritures admin passeront par le **service role** ou des policies `company_admin` basées sur `companies.owner_user_id`.
+## Reste avant prod BF
+- [ ] Provider SMS OTP (Twilio / MessageAfrica / Orange SMS)
+- [ ] Clés API OM / Moov / Wave + webhooks
+- [ ] Firebase Cloud Messaging
+- [ ] Scanner caméra QR (package `mobile_scanner`)
+- [ ] Hardening anti-fraude device attestation
+- [ ] Publication Play Store / App Store

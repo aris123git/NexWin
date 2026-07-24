@@ -2,12 +2,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/models/models.dart';
 import '../../data/repositories/repositories.dart';
+import 'auth_provider.dart';
 
 final userProfileProvider = FutureProvider<UserProfile?>((ref) async {
+  ref.watch(authControllerProvider);
   return ref.watch(authRepositoryProvider).currentProfile();
 });
 
 final availableTicketsProvider = FutureProvider<List<Ticket>>((ref) async {
+  ref.watch(authControllerProvider);
   return ref.watch(ticketRepositoryProvider).fetchAvailableTickets();
 });
 
@@ -16,16 +19,55 @@ final activeCampaignsProvider = FutureProvider<List<Campaign>>((ref) async {
 });
 
 final userRewardsProvider = FutureProvider<List<UserReward>>((ref) async {
+  ref.watch(authControllerProvider);
   return ref.watch(rewardRepositoryProvider).fetchUserRewards();
 });
 
 final scratchHistoryProvider =
     FutureProvider<List<ScratchHistoryItem>>((ref) async {
+  ref.watch(authControllerProvider);
   return ref.watch(ticketRepositoryProvider).fetchHistory();
 });
 
 final partnersProvider = FutureProvider<List<Partner>>((ref) async {
   return ref.watch(rewardRepositoryProvider).fetchPartners();
+});
+
+final catalogProvider = FutureProvider<List<CatalogItem>>((ref) async {
+  return ref.watch(rewardRepositoryProvider).fetchCatalog();
+});
+
+final withdrawalsProvider =
+    FutureProvider<List<WithdrawalRequest>>((ref) async {
+  ref.watch(authControllerProvider);
+  return ref.watch(rewardRepositoryProvider).fetchWithdrawals();
+});
+
+final pendingWithdrawalsAdminProvider =
+    FutureProvider<List<WithdrawalRequest>>((ref) async {
+  ref.watch(authControllerProvider);
+  return ref.watch(rewardRepositoryProvider).fetchPendingWithdrawalsAdmin();
+});
+
+final transactionsProvider =
+    FutureProvider<List<WalletTransaction>>((ref) async {
+  ref.watch(authControllerProvider);
+  return ref.watch(rewardRepositoryProvider).fetchTransactions();
+});
+
+final paymentsProvider = FutureProvider<List<PaymentIntent>>((ref) async {
+  ref.watch(authControllerProvider);
+  return ref.watch(paymentRepositoryProvider).fetchPayments();
+});
+
+final leaderboardProvider =
+    FutureProvider<List<LeaderboardEntry>>((ref) async {
+  return ref.watch(socialRepositoryProvider).fetchLeaderboard();
+});
+
+final myCompaniesProvider = FutureProvider<List<Company>>((ref) async {
+  ref.watch(authControllerProvider);
+  return ref.watch(companyRepositoryProvider).fetchMyCompanies();
 });
 
 class ScratchSession {
@@ -66,7 +108,6 @@ class ScratchController extends StateNotifier<ScratchSession?> {
 
   void clear() => state = null;
 
-  /// Appelle le tirage serveur dès que le seuil de grattage est atteint.
   Future<void> revealSecurely() async {
     final current = state;
     if (current == null || current.result != null || current.isDrawing) return;
@@ -76,10 +117,7 @@ class ScratchController extends StateNotifier<ScratchSession?> {
       final result = await _tickets.scratchTicket(current.ticket.id);
       state = current.copyWith(isDrawing: false, result: result);
     } catch (e) {
-      state = current.copyWith(
-        isDrawing: false,
-        error: e.toString(),
-      );
+      state = current.copyWith(isDrawing: false, error: e.toString());
     }
   }
 }

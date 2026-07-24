@@ -8,13 +8,28 @@ class AppConstants {
   static const defaultCurrency = 'XOF';
   static const currencySymbol = 'F CFA';
 
-  static const referralEnabled = false; // préparé pour future intégration
-  static const pushEnabled = false;
+  static const referralEnabled = true;
+  static const pushEnabled = true;
+  static const pointsToXofRate = 1; // 1 point = 1 XOF
+  static const minWithdrawalPoints = 100;
   static const mobileMoneyProviders = [
     'orange_money',
-    'wave',
     'moov_money',
+    'wave',
   ];
+
+  static String providerLabel(String provider) {
+    switch (provider) {
+      case 'orange_money':
+        return 'Orange Money';
+      case 'moov_money':
+        return 'Moov Money';
+      case 'wave':
+        return 'Wave';
+      default:
+        return provider;
+    }
+  }
 }
 
 enum RewardType {

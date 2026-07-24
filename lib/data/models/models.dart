@@ -11,6 +11,7 @@ class UserProfile extends Equatable {
     this.pointsBalance = 0,
     this.ticketsAvailable = 0,
     this.referralCode,
+    this.role = 'user',
     this.createdAt,
   });
 
@@ -21,7 +22,11 @@ class UserProfile extends Equatable {
   final int pointsBalance;
   final int ticketsAvailable;
   final String? referralCode;
+  final String role;
   final DateTime? createdAt;
+
+  bool get isAdmin => role == 'admin';
+  bool get isCompanyAdmin => role == 'company_admin' || role == 'admin';
 
   String get displayName =>
       (fullName != null && fullName!.trim().isNotEmpty) ? fullName! : phone;
@@ -35,6 +40,7 @@ class UserProfile extends Equatable {
       pointsBalance: (json['points_balance'] as num?)?.toInt() ?? 0,
       ticketsAvailable: (json['tickets_available'] as num?)?.toInt() ?? 0,
       referralCode: json['referral_code'] as String?,
+      role: json['role'] as String? ?? 'user',
       createdAt: json['created_at'] != null
           ? DateTime.tryParse(json['created_at'] as String)
           : null,
@@ -49,6 +55,7 @@ class UserProfile extends Equatable {
         'points_balance': pointsBalance,
         'tickets_available': ticketsAvailable,
         'referral_code': referralCode,
+        'role': role,
         'created_at': createdAt?.toIso8601String(),
       };
 
@@ -57,6 +64,7 @@ class UserProfile extends Equatable {
     String? avatarUrl,
     int? pointsBalance,
     int? ticketsAvailable,
+    String? role,
   }) {
     return UserProfile(
       id: id,
@@ -66,13 +74,14 @@ class UserProfile extends Equatable {
       pointsBalance: pointsBalance ?? this.pointsBalance,
       ticketsAvailable: ticketsAvailable ?? this.ticketsAvailable,
       referralCode: referralCode,
+      role: role ?? this.role,
       createdAt: createdAt,
     );
   }
 
   @override
   List<Object?> get props =>
-      [id, phone, fullName, pointsBalance, ticketsAvailable];
+      [id, phone, fullName, pointsBalance, ticketsAvailable, role];
 }
 
 class Company extends Equatable {
@@ -502,4 +511,183 @@ class WalletTransaction extends Equatable {
 
   @override
   List<Object?> get props => [id, type, amount, direction];
+}
+
+class CatalogItem extends Equatable {
+  const CatalogItem({
+    required this.id,
+    required this.name,
+    required this.type,
+    required this.pointsCost,
+    this.description,
+    this.valueAmount,
+    this.partnerName,
+    this.stock = 0,
+  });
+
+  final String id;
+  final String name;
+  final RewardType type;
+  final int pointsCost;
+  final String? description;
+  final double? valueAmount;
+  final String? partnerName;
+  final int stock;
+
+  factory CatalogItem.fromJson(Map<String, dynamic> json) {
+    return CatalogItem(
+      id: json['id'] as String,
+      name: json['name'] as String,
+      type: RewardType.fromString(json['type'] as String? ?? 'voucher'),
+      pointsCost: (json['points_cost'] as num).toInt(),
+      description: json['description'] as String?,
+      valueAmount: (json['value_amount'] as num?)?.toDouble(),
+      partnerName: json['partner_name'] as String?,
+      stock: (json['stock'] as num?)?.toInt() ?? 0,
+    );
+  }
+
+  @override
+  List<Object?> get props => [id, pointsCost, stock];
+}
+
+class WithdrawalRequest extends Equatable {
+  const WithdrawalRequest({
+    required this.id,
+    required this.userId,
+    required this.amountPoints,
+    required this.amountXof,
+    required this.provider,
+    required this.phone,
+    required this.status,
+    this.adminNote,
+    this.createdAt,
+  });
+
+  final String id;
+  final String userId;
+  final int amountPoints;
+  final int amountXof;
+  final String provider;
+  final String phone;
+  final String status;
+  final String? adminNote;
+  final DateTime? createdAt;
+
+  factory WithdrawalRequest.fromJson(Map<String, dynamic> json) {
+    return WithdrawalRequest(
+      id: json['id'] as String,
+      userId: json['user_id'] as String,
+      amountPoints: (json['amount_points'] as num).toInt(),
+      amountXof: (json['amount_xof'] as num).toInt(),
+      provider: json['provider'] as String,
+      phone: json['phone'] as String,
+      status: json['status'] as String? ?? 'pending',
+      adminNote: json['admin_note'] as String?,
+      createdAt: json['created_at'] != null
+          ? DateTime.tryParse(json['created_at'] as String)
+          : null,
+    );
+  }
+
+  @override
+  List<Object?> get props => [id, status, amountPoints];
+}
+
+class PaymentIntent extends Equatable {
+  const PaymentIntent({
+    required this.id,
+    required this.provider,
+    required this.purpose,
+    required this.amountXof,
+    required this.status,
+    this.phone,
+    this.externalRef,
+    this.createdAt,
+  });
+
+  final String id;
+  final String provider;
+  final String purpose;
+  final int amountXof;
+  final String status;
+  final String? phone;
+  final String? externalRef;
+  final DateTime? createdAt;
+
+  factory PaymentIntent.fromJson(Map<String, dynamic> json) {
+    return PaymentIntent(
+      id: json['id'] as String,
+      provider: json['provider'] as String,
+      purpose: json['purpose'] as String,
+      amountXof: (json['amount_xof'] as num).toInt(),
+      status: json['status'] as String? ?? 'created',
+      phone: json['phone'] as String?,
+      externalRef: json['external_ref'] as String?,
+      createdAt: json['created_at'] != null
+          ? DateTime.tryParse(json['created_at'] as String)
+          : null,
+    );
+  }
+
+  @override
+  List<Object?> get props => [id, status, provider];
+}
+
+class LeaderboardEntry extends Equatable {
+  const LeaderboardEntry({
+    required this.id,
+    required this.displayName,
+    required this.pointsBalance,
+    required this.rank,
+  });
+
+  final String id;
+  final String displayName;
+  final int pointsBalance;
+  final int rank;
+
+  factory LeaderboardEntry.fromJson(Map<String, dynamic> json) {
+    return LeaderboardEntry(
+      id: json['id'] as String,
+      displayName: json['display_name'] as String? ?? 'Joueur',
+      pointsBalance: (json['points_balance'] as num?)?.toInt() ?? 0,
+      rank: (json['rank'] as num?)?.toInt() ?? 0,
+    );
+  }
+
+  @override
+  List<Object?> get props => [id, rank, pointsBalance];
+}
+
+class CampaignStats extends Equatable {
+  const CampaignStats({
+    required this.campaignId,
+    required this.ticketsTotal,
+    required this.ticketsScratched,
+    required this.ticketsWon,
+    required this.winRate,
+    required this.remainingTickets,
+  });
+
+  final String campaignId;
+  final int ticketsTotal;
+  final int ticketsScratched;
+  final int ticketsWon;
+  final double winRate;
+  final int remainingTickets;
+
+  factory CampaignStats.fromJson(Map<String, dynamic> json) {
+    return CampaignStats(
+      campaignId: json['campaign_id'] as String,
+      ticketsTotal: (json['tickets_total'] as num?)?.toInt() ?? 0,
+      ticketsScratched: (json['tickets_scratched'] as num?)?.toInt() ?? 0,
+      ticketsWon: (json['tickets_won'] as num?)?.toInt() ?? 0,
+      winRate: (json['win_rate'] as num?)?.toDouble() ?? 0,
+      remainingTickets: (json['remaining_tickets'] as num?)?.toInt() ?? 0,
+    );
+  }
+
+  @override
+  List<Object?> get props => [campaignId, ticketsScratched, winRate];
 }

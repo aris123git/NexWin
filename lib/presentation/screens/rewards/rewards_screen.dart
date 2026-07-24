@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../core/constants/app_constants.dart';
 import '../../../core/theme/app_colors.dart';
@@ -66,15 +67,7 @@ class RewardsScreen extends ConsumerWidget {
                       ),
                     ),
                     OutlinedButton(
-                      onPressed: () {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                            content: Text(
-                              'Marketplace & Mobile Money bientôt disponibles',
-                            ),
-                          ),
-                        );
-                      },
+                      onPressed: () => context.push('/marketplace'),
                       child: const Text('Convertir'),
                     ),
                   ],
@@ -82,6 +75,24 @@ class RewardsScreen extends ConsumerWidget {
               ).animate().fadeIn(duration: 400.ms),
               loading: () => const SizedBox.shrink(),
               error: (_, __) => const SizedBox.shrink(),
+            ),
+            const SizedBox(height: 14),
+            Row(
+              children: [
+                Expanded(
+                  child: OutlinedButton(
+                    onPressed: () => context.push('/withdraw'),
+                    child: const Text('Retrait'),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: OutlinedButton(
+                    onPressed: () => context.push('/payments'),
+                    child: const Text('Paiements'),
+                  ),
+                ),
+              ],
             ),
             const SizedBox(height: 28),
             const SectionHeader(title: 'Mes gains'),

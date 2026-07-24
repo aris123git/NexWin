@@ -1,12 +1,17 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:share_plus/share_plus.dart';
 
 import '../../../core/config/env.dart';
 import '../../../core/constants/app_constants.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/formatters.dart';
+import '../../../data/repositories/repositories.dart';
 import '../../providers/app_providers.dart';
+import '../../providers/auth_provider.dart';
 import '../../widgets/common/ui_kit.dart';
 
 class ProfileScreen extends ConsumerWidget {
@@ -35,9 +40,10 @@ class ProfileScreen extends ConsumerWidget {
                       backgroundColor: AppColors.surfaceElevated,
                       child: Text(
                         user.displayName.characters.first.toUpperCase(),
-                        style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                              color: AppColors.gold,
-                            ),
+                        style: Theme.of(context)
+                            .textTheme
+                            .headlineSmall
+                            ?.copyWith(color: AppColors.gold),
                       ),
                     ),
                     const SizedBox(width: 16),
@@ -53,6 +59,10 @@ class ProfileScreen extends ConsumerWidget {
                           Text(
                             Formatters.phoneBf(user.phone),
                             style: Theme.of(context).textTheme.bodyMedium,
+                          ),
+                          Text(
+                            'Rôle · ${user.role}',
+                            style: Theme.of(context).textTheme.bodySmall,
                           ),
                         ],
                       ),
@@ -78,49 +88,92 @@ class ProfileScreen extends ConsumerWidget {
                   ],
                 ),
                 const SizedBox(height: 28),
-                const SectionHeader(title: 'Compte'),
+                const SectionHeader(title: 'Compte & lancement'),
                 const SizedBox(height: 10),
                 _ProfileTile(
-                  icon: Icons.smartphone_rounded,
-                  title: 'Authentification OTP',
-                  subtitle: 'Inscription par numéro de téléphone',
-                  onTap: () {},
-                ),
-                _ProfileTile(
                   icon: Icons.card_giftcard_outlined,
-                  title: 'Code de parrainage',
-                  subtitle: user.referralCode ?? 'Bientôt disponible',
-                  onTap: () {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text(
-                          AppConstants.referralEnabled
-                              ? 'Code : ${user.referralCode}'
-                              : 'Système de parrainage préparé — activation prochaine',
-                        ),
+                  title: 'Parrainage',
+                  subtitle: user.referralCode ?? '—',
+                  onTap: () async {
+                    final code = user.referralCode ?? '';
+                    await Clipboard.setData(ClipboardData(text: code));
+                    await SharePlus.instance.share(
+                      ShareParams(
+                        text:
+                            'Rejoins ScratchWin avec mon code $code et gagne des tickets !',
                       ),
                     );
                   },
                 ),
                 _ProfileTile(
+                  icon: Icons.qr_code_2_rounded,
+                  title: 'QR magasin',
+                  subtitle: 'Obtenir un ticket en caisse',
+                  onTap: () => context.push('/qr-claim'),
+                ),
+                _ProfileTile(
+                  icon: Icons.leaderboard_outlined,
+                  title: 'Classement',
+                  subtitle: 'Top joueurs ScratchWin',
+                  onTap: () => context.push('/leaderboard'),
+                ),
+                _ProfileTile(
                   icon: Icons.notifications_outlined,
                   title: 'Notifications push',
-                  subtitle: 'Prêtes à être branchées (FCM)',
-                  onTap: () {},
+                  subtitle: AppConstants.pushEnabled
+                      ? 'Enregistrer un token démo (FCM à brancher)'
+                      : 'Désactivé',
+                  onTap: () async {
+                    await ref.read(authRepositoryProvider).registerPushToken(
+                          token: 'demo-fcm-token-${user.id}',
+                          platform: 'android',
+                        );
+                    if (context.mounted) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: Text(
+                            'Token push enregistré (stub FCM)',
+                          ),
+                        ),
+                      );
+                    }
+                  },
                 ),
                 _ProfileTile(
                   icon: Icons.account_balance_wallet_outlined,
                   title: 'Mobile Money',
                   subtitle: AppConstants.mobileMoneyProviders
-                      .map((e) => e.replaceAll('_', ' '))
+                      .map(AppConstants.providerLabel)
                       .join(' · '),
-                  onTap: () {},
+                  onTap: () => context.push('/payments'),
+                ),
+                if (user.isCompanyAdmin)
+                  _ProfileTile(
+                    icon: Icons.business_outlined,
+                    title: 'Espace entreprise',
+                    subtitle: 'Campagnes, lots, statistiques',
+                    onTap: () => context.push('/company'),
+                  ),
+                if (user.isAdmin)
+                  _ProfileTile(
+                    icon: Icons.admin_panel_settings_outlined,
+                    title: 'Admin ScratchWin',
+                    subtitle: 'Validation retraits & conversions',
+                    onTap: () => context.push('/admin'),
+                  ),
+                const SizedBox(height: 12),
+                OutlinedButton(
+                  onPressed: () async {
+                    await ref.read(authControllerProvider.notifier).signOut();
+                    if (context.mounted) context.go('/auth');
+                  },
+                  child: const Text('Se déconnecter'),
                 ),
                 const SizedBox(height: 20),
                 Text(
                   Env.demoMode
-                      ? 'Mode démo actif — branchez SUPABASE_URL / SUPABASE_ANON_KEY'
-                      : 'Connecté à Supabase',
+                      ? 'Mode démo · session locale · OTP Supabase prêt'
+                      : 'Session Supabase active',
                   style: Theme.of(context).textTheme.bodySmall,
                 ),
               ],
